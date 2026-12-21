@@ -29,6 +29,7 @@ Deno.serve(async req=>{
   })
   const result=await response.json()
   if(!response.ok){
+   if(result.error?.code===131047)return Response.json({error:'The 24-hour customer service window has closed. Send an approved WhatsApp template to reopen the conversation.'},{status:422,headers:cors})
    const msg=result.error?.message||'WhatsApp send failed'
    if(result.error?.code===190)await admin.from('whatsapp_connections').update({status:'reauthorization_required'}).eq('id',connection.id)
    return Response.json({error:msg,meta_error_code:result.error?.code||null},{status:response.status,headers:cors})
