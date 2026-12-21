@@ -22,7 +22,7 @@ Deno.serve(async req=>{
    await admin.from('whatsapp_connections').update({status:'reauthorization_required'}).eq('id',connection.id)
    return Response.json({error:'WhatsApp access token expired. Reconnect the account.'},{status:401,headers:cors})
   }
-  const token=await decryptToken(connection.token_ciphertext),version=Deno.env.get('META_GRAPH_API_VERSION')||'v23.0'
+  const token=await decryptToken(connection.token_ciphertext),version=Deno.env.get('META_GRAPH_API_VERSION')||'v27.0'
   const response=await fetch('https://graph.facebook.com/'+version+'/'+connection.phone_number_id+'/messages',{
    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
    body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',to:String(to),type:'text',text:{preview_url:false,body:String(body).trim()}})
