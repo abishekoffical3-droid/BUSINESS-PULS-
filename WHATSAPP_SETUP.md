@@ -44,7 +44,7 @@ Use this exact callback URL in the relevant Facebook Login for Business / OAuth 
 
 `https://qitebkxdebppvpebkiwj.supabase.co/functions/v1/oauth-callback`
 
-The browser starts signup through the authenticated `whatsapp-oauth-start` function. It receives a short-lived, one-time state tied to the signed-in user and selected company. The Facebook JS SDK returns an authorization code; the browser sends that code plus the WABA ID and phone number ID to the callback Edge Function. The callback exchanges the code server-side, subscribes the WABA to the app, encrypts the token and stores it against the verified company state.
+The browser starts signup through the authenticated `whatsapp-oauth-start` function. It receives a short-lived, one-time state tied to the signed-in user and selected company. The Facebook JS SDK returns an authorization code and the v4 `WA_EMBEDDED_SIGNUP` completion event provides the WABA ID and phone number ID; the browser sends these values to the callback Edge Function. The callback exchanges the code server-side, subscribes the WABA to the app, encrypts the token and stores it against the verified company state.
 
 Never place the App Secret, service-role key, encryption key or WhatsApp access token in Vite variables or browser code.
 
@@ -62,7 +62,7 @@ Do **not** request `business_management` by default. This implementation uses th
 - **App ID:** Meta for Developers → select the app → App settings → Basic.
 - **App Secret:** same screen → Show App Secret. Store only as Supabase Edge Function secret `META_APP_SECRET`. Do not send it in chat or commit it to Git.
 - **Embedded Signup Configuration ID:** WhatsApp → Configuration / Embedded Signup setup. Copy the configuration ID for the intended onboarding flow.
-- **Graph API version:** set a currently supported version in `META_GRAPH_API_VERSION`; keep it consistent with the version selected and tested for the app.
+- **Graph API version:** set a currently supported version in `META_GRAPH_API_VERSION` (currently defaulted to `v27.0` in this scaffold; verify the latest supported version before deployment); keep it consistent with the version selected and tested for the app.
 - **Business Portfolio ID / WABA ID / Phone Number ID:** Business Settings / WhatsApp Manager and the Embedded Signup completion event. Each customer's WABA and phone number IDs are stored per company connection.
 
 ## 7. Generate the webhook Verify Token and encryption key
