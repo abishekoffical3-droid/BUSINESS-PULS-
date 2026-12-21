@@ -1,0 +1,16 @@
+project_id = "business-plus"
+
+[functions.meta-webhook-receiver]
+verify_jwt = false
+
+[functions.oauth-callback]
+verify_jwt = false
+
+[functions.whatsapp-oauth-start]
+verify_jwt = true
+
+[functions.send-whatsapp-message]
+verify_jwt = true
+
+[functions.whatsapp-disconnect]
+verify_jwt = true
