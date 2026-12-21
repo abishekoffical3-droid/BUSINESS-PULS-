@@ -111,6 +111,10 @@ create policy "members can read conversations" on public.whatsapp_conversations 
 drop policy if exists "members can read messages" on public.whatsapp_messages;
 create policy "members can read messages" on public.whatsapp_messages for select using (public.is_company_member(company_id));
 
+grant select, insert on public.companies to authenticated;
+grant select, insert on public.company_members to authenticated;
+grant select on public.whatsapp_conversations, public.whatsapp_messages to authenticated;
+
 -- Tokens and OAuth states are never readable/writable by browser roles.
 revoke all on public.whatsapp_connections from anon, authenticated;
 grant select (id,company_id,waba_id,phone_number_id,display_phone_number,verified_name,status,token_expires_at,connected_by,created_at,updated_at) on public.whatsapp_connections to authenticated;
