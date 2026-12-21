@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { supabase } from './lib/supabase'
 import { Building2, MessageCircle, Plug, LogOut, Plus, Send, RefreshCw, AlertCircle, CheckCircle2 } from 'lucide-react'
 
@@ -27,8 +27,8 @@ export default function App(){
  useEffect(()=>{if(activeConversation)loadMessages(activeConversation.id)},[activeConversation])
  useEffect(()=>{
   if(!session)return
+  window.fbAsyncInit=()=>window.FB?.init({appId:import.meta.env.VITE_META_APP_ID,autoLogAppEvents:true,xfbml:true,version:graphVersion})
   const script=document.createElement('script');script.src='https://connect.facebook.net/en_US/sdk.js';script.async=true;script.defer=true;script.crossOrigin='anonymous'
-  script.onload=()=>{window.fbAsyncInit=()=>window.FB?.init({appId:import.meta.env.VITE_META_APP_ID,autoLogAppEvents:true,xfbml:true,version:graphVersion})}
   document.body.appendChild(script);return()=>{script.remove()}
  },[session])
 
@@ -38,7 +38,7 @@ export default function App(){
   if(error){setError(error.message);return}
   setCompanies(data||[]);if(data?.length&&!companyId)setCompanyId(data[0].id)
  }
- async function createCompany(e:React.FormEvent){
+ async function createCompany(e:FormEvent){
   e.preventDefault();if(!supabase||!session?.user)return
   setBusy(true);setError('')
   const {data,error}=await supabase.from('companies').insert({name:companyName.trim(),created_by:session.user.id}).select('id,name').single()
@@ -67,7 +67,6 @@ export default function App(){
   if(!import.meta.env.VITE_META_APP_ID||!import.meta.env.VITE_META_EMBEDDED_SIGNUP_CONFIG_ID){setError('Set VITE_META_APP_ID and VITE_META_EMBEDDED_SIGNUP_CONFIG_ID in frontend environment first.');return}
   if(!window.FB){setError('Facebook SDK is still loading. Please try again.');return}
   setBusy(true);setError('');setNotice('')
-  const {data:{session:current}}=await supabase.auth.getSession()
   const {data:start,error:startError}=await supabase.functions.invoke('whatsapp-oauth-start',{body:{company_id:companyId}})
   if(startError||!start?.state){setError(startError?.message||'Could not start secure signup.');setBusy(false);return}
   let sessionInfo:any=null,authCode:string|null=null,finished=false
@@ -96,14 +95,14 @@ export default function App(){
   if(error)setError(error.message);else{setConnection(null);setNotice('WhatsApp disconnected.')}
   setBusy(false)
  }
- async function sendMessage(e:React.FormEvent){
+ async function sendMessage(e:FormEvent){
   e.preventDefault();if(!supabase||!activeConversation||!draft.trim())return
   setBusy(true);setError('')
   const {error}=await supabase.functions.invoke('send-whatsapp-message',{body:{company_id:companyId,to:activeConversation.wa_id,text:draft}})
   if(error)setError(error.message);else{setDraft('');await loadMessages(activeConversation.id);await loadConversations()}
   setBusy(false)
  }
- async function signIn(e:React.FormEvent,signup=false){
+ async function signIn(e:FormEvent,signup=false){
   e.preventDefault();if(!supabase)return
   setBusy(true);setError('')
   const result=signup?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password})
