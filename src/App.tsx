@@ -81,7 +81,7 @@ export default function App(){
   }
   const onMessage=(event:MessageEvent)=>{
    if(!['https://www.facebook.com','https://web.facebook.com'].includes(event.origin))return
-   try{const data=typeof event.data==='string'?JSON.parse(event.data):event.data;if(data?.type==='WA_EMBEDDED_SIGNUP'){sessionInfo=data.data||{};finish()}}catch{}
+   try{const data=typeof event.data==='string'?JSON.parse(event.data):event.data;if(data?.type==='WA_EMBEDDED_SIGNUP'){if(data.event==='CANCEL'){window.removeEventListener('message',onMessage);setBusy(false);setNotice('WhatsApp signup was cancelled.');return}if(data.event==='ERROR'){window.removeEventListener('message',onMessage);setBusy(false);setError(data.data?.error_message||'Meta reported an Embedded Signup error.');return}sessionInfo=data.data||{};finish()}}catch{}
   }
   window.addEventListener('message',onMessage)
   window.FB.login((response:any)=>{
