@@ -14,9 +14,9 @@ Deno.serve(async req=>{
   if(!member)return Response.json({error:'Company access denied'},{status:403,headers:cors})
   const admin=createClient(url,service)
   const {data:connection}=await admin.from('whatsapp_connections').select('*').eq('company_id',company_id).maybeSingle()
-  if(!connection)return Response.json({error:'WhatsApp is not connected'},{status:409,headers:cors})
-  const {data:conversation}=await admin.from('whatsapp_conversations').select('id,last_message_at').eq('company_id',company_id).eq('wa_id',String(to)).maybeSingle()
-  if(!conversation?.last_message_at||Date.now()-new Date(conversation.last_message_at).getTime()>24*60*60*1000)
+  if(!connection||connection.status!=='connected')return Response.json({error:'WhatsApp is not connected'},{status:409,headers:cors})
+  const {data:conversation}=await admin.from('whatsapp_conversations').select('id,last_customer_message_at').eq('company_id',company_id).eq('wa_id',String(to)).maybeSingle()
+  if(!conversation?.last_customer_message_at||Date.now()-new Date(conversation.last_customer_message_at).getTime()>24*60*60*1000)
    return Response.json({error:'24-hour customer service window is closed. Send an approved message template instead.'},{status:422,headers:cors})
   if(connection.token_expires_at&&new Date(connection.token_expires_at).getTime()<Date.now()){
    await admin.from('whatsapp_connections').update({status:'reauthorization_required'}).eq('id',connection.id)
