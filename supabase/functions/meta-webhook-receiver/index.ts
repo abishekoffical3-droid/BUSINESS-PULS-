@@ -55,5 +55,5 @@ Deno.serve(async req=>{
    }
   }
   return new Response('EVENT_RECEIVED',{status:200})
- }catch(error){console.error('Webhook processing error',error);return new Response('EVENT_RECEIVED',{status:200})}
+ }catch(error){console.error('Webhook processing error',error);return new Response('Temporary webhook processing failure',{status:500})}
 })
