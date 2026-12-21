@@ -44,6 +44,7 @@ create table if not exists public.whatsapp_conversations (
   customer_name text,
   last_message text,
   last_message_at timestamptz,
+  last_customer_message_at timestamptz,
   unread_count integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -55,7 +56,7 @@ create table if not exists public.whatsapp_messages (
   id uuid primary key default gen_random_uuid(),
   company_id uuid not null references public.companies(id) on delete cascade,
   conversation_id uuid not null references public.whatsapp_conversations(id) on delete cascade,
-  provider_message_id text,
+  provider_message_id text unique,
   direction text not null check(direction in ('inbound','outbound')),
   from_number text,
   to_number text,
@@ -66,7 +67,13 @@ create table if not exists public.whatsapp_messages (
   raw_payload jsonb,
   created_at timestamptz not null default now()
 );
-create unique index if not exists whatsapp_messages_provider_id_idx on public.whatsapp_messages(provider_message_id) where provider_message_id is not null;
+alter table public.whatsapp_conversations add column if not exists last_customer_message_at timestamptz;
+-- A normal UNIQUE constraint allows multiple NULLs and supports idempotent webhook upserts.
+do $ begin
+  if not exists (select 1 from pg_constraint where conname = 'whatsapp_messages_provider_message_id_key') then
+    alter table public.whatsapp_messages add constraint whatsapp_messages_provider_message_id_key unique (provider_message_id);
+  end if;
+end $;
 create index if not exists whatsapp_messages_company_conversation_idx on public.whatsapp_messages(company_id,conversation_id,created_at);
 
 -- OAuth state is short-lived and server-only. No client policies are granted.
@@ -87,6 +94,8 @@ alter table public.whatsapp_oauth_states enable row level security;
 
 drop policy if exists "members can read their companies" on public.companies;
 create policy "members can read their companies" on public.companies for select using (public.is_company_member(id));
+drop policy if exists "creator can read company before membership insert" on public.companies;
+create policy "creator can read company before membership insert" on public.companies for select to authenticated using (created_by = auth.uid());
 drop policy if exists "authenticated users can create companies" on public.companies;
 create policy "authenticated users can create companies" on public.companies for insert to authenticated with check (created_by = auth.uid());
 drop policy if exists "members can read company membership" on public.company_members;
