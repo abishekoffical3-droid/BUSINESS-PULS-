@@ -14,7 +14,7 @@ Deno.serve(async req=>{
   const admin=createClient(url,service)
   const {data:connection}=await admin.from('whatsapp_connections').select('id,waba_id,token_ciphertext').eq('company_id',company_id).maybeSingle()
   if(connection?.token_ciphertext){
-   try{const token=await decryptToken(connection.token_ciphertext);const version=Deno.env.get('META_GRAPH_API_VERSION')||'v23.0';await fetch('https://graph.facebook.com/'+version+'/'+connection.waba_id+'/subscribed_apps',{method:'DELETE',headers:{Authorization:'Bearer '+token}})}catch(error){console.warn('Meta app unsubscribe failed during local disconnect',error)}
+   try{const token=await decryptToken(connection.token_ciphertext);const version=Deno.env.get('META_GRAPH_API_VERSION')||'v27.0';await fetch('https://graph.facebook.com/'+version+'/'+connection.waba_id+'/subscribed_apps',{method:'DELETE',headers:{Authorization:'Bearer '+token}})}catch(error){console.warn('Meta app unsubscribe failed during local disconnect',error)}
   }
   const {error}=await admin.from('whatsapp_connections').update({status:'disconnected',token_ciphertext:'',token_expires_at:null,updated_at:new Date().toISOString()}).eq('company_id',company_id)
   if(error)throw error
