@@ -8,7 +8,8 @@ type Conversation={id:string;wa_id:string;customer_name:string|null;last_message
 declare global { interface Window { FB?: any; fbAsyncInit?: () => void } }
 
 const productName=import.meta.env.VITE_PRODUCT_NAME||'Business Plus'
-const graphVersion='v23.0'
+const brandName=import.meta.env.VITE_BRAND_NAME||'Business Plus Collaboration'
+const graphVersion=import.meta.env.VITE_META_GRAPH_API_VERSION||'v27.0'
 
 export default function App(){
  const [session,setSession]=useState<any>(null),[email,setEmail]=useState(''),[password,setPassword]=useState('')
@@ -87,7 +88,7 @@ export default function App(){
    authCode=response?.authResponse?.code||null
    if(!authCode){window.removeEventListener('message',onMessage);setBusy(false);setNotice('WhatsApp signup was cancelled or did not return an authorization code.');return}
    finish()
-  },{config_id:import.meta.env.VITE_META_EMBEDDED_SIGNUP_CONFIG_ID,response_type:'code',override_default_response_type:true,extras:{setup:{},featureType:'whatsapp_business_app_onboarding',sessionInfoVersion:'3'}})
+  },{config_id:import.meta.env.VITE_META_EMBEDDED_SIGNUP_CONFIG_ID,response_type:'code',override_default_response_type:true,extras:{}})
  }
  async function disconnect(){
   if(!supabase||!confirm('Disconnect this company WhatsApp account?'))return
@@ -123,5 +124,5 @@ export default function App(){
  {page==='integrations'&&<section className="panel"><div className="section-head"><div><span className="eyebrow">COMPANY SETTINGS</span><h1>Integrations</h1><p>Connect services owned by this company.</p></div></div><article className="integration-card"><div className="integration-icon"><MessageCircle/></div><div className="integration-copy"><h3>WhatsApp Business Platform</h3><p>Connect this company's own WhatsApp Business Account to receive and reply to customer messages.</p>{connection&&<div className="connection-details"><span className="connected"><CheckCircle2 size={15}/> {connection.status}</span><div><small>Display number</small><strong>{connection.display_phone_number||'Not provided'}</strong></div><div><small>WABA ID</small><strong>{connection.waba_id}</strong></div><div><small>Phone Number ID</small><strong>{connection.phone_number_id}</strong></div></div>}</div><div className="integration-actions">{connection?.status==='connected'?<button className="danger-outline" onClick={disconnect} disabled={busy}>Disconnect</button>:<button className="primary" onClick={connectWhatsApp} disabled={busy}><Plug size={16}/>{busy?'Connecting…':'Connect WhatsApp'}</button>}</div></article><p className="hint">Meta App ID and Embedded Signup Configuration ID must be configured in the frontend environment. Tokens are exchanged and encrypted on the server; they are never sent to the browser.</p></section>}
  {page==='inbox'&&<section className="panel inbox-panel"><div className="section-head"><div><span className="eyebrow">CUSTOMER MESSAGING</span><h1>WhatsApp Inbox</h1><p>Messages for {selectedCompany?.name}.</p></div><button className="icon-button" onClick={()=>{loadConversations();if(activeConversation)loadMessages(activeConversation.id)}}><RefreshCw size={17}/></button></div>{!connection?<p className="empty-note">Connect WhatsApp in Integrations to start receiving messages.</p>:<div className="inbox"><div className="conversation-list">{conversations.map(c=><button key={c.id} className={activeConversation?.id===c.id?'conversation active':''} onClick={()=>setActiveConversation(c)}><strong>{c.customer_name||c.wa_id}</strong><small>{c.last_message||'No messages yet'}</small></button>)}{!conversations.length&&<p className="empty-note">No conversations yet.</p>}</div><div className="chat-area">{activeConversation?<><div className="chat-head"><strong>{activeConversation.customer_name||activeConversation.wa_id}</strong><small>{activeConversation.wa_id}</small></div><div className="messages">{messages.map(m=><div key={m.id} className={'message '+m.direction}><p>{m.body||'['+m.message_type+']'}</p><small>{new Date(m.created_at).toLocaleString()} · {m.status}</small></div>)}</div><form className="composer" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a message…" /><button className="primary" disabled={busy||!draft.trim()}><Send size={16}/></button></form></>:<div className="chat-placeholder"><MessageCircle size={36}/><p>Select a conversation</p></div>}</div></div>}</section>}
  </>}
- <footer>Business Plus · Collaboration workspace · <a href="https://akdev.is-a.dev/privacy-policy">Privacy</a> · <a href="https://akdev.is-a.dev/terms">Terms</a></footer></main></div>
+ <footer>{brandName} · <a href="https://akdev.is-a.dev/privacy-policy">Privacy</a> · <a href="https://akdev.is-a.dev/terms">Terms</a></footer></main></div>
 }
