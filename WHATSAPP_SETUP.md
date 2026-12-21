@@ -55,7 +55,7 @@ Request:
 - `whatsapp_business_management` — discover/manage the onboarded WABA and phone number assets and subscribe the WABA to the app's webhook.
 - `whatsapp_business_messaging` — send and receive WhatsApp messages for connected client accounts.
 
-Do **not** request `business_management` by default. This implementation uses the Embedded Signup result and WhatsApp-specific permissions; it does not need broad Business Portfolio management access. Add `business_management` only if a separately documented product feature genuinely needs to enumerate/manage a client's broader Business Portfolio assets, and then explain that use case in the App Review submission.
+Do **not** request `business_management` automatically for this code path: the app uses the Embedded Signup result and WhatsApp-specific APIs, not broad Business Portfolio enumeration. However, Meta's published Embedded Signup release checklist currently says some Tech Provider release paths require Advanced Access to both `business_management` and `whatsapp_business_management`. Before production review, confirm the requirement shown for this exact app / Tech Provider onboarding path. If Meta requires it, request it only with the exact approved use case and App Review evidence; otherwise leave it out. Do not claim the permission is unnecessary if Meta's current review dashboard marks it mandatory.
 
 ## 6. Find the Meta credentials and IDs
 
