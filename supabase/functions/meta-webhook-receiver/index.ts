@@ -31,7 +31,7 @@ Deno.serve(async req=>{
     const value=change.value||{}
     const phoneId=String(value.metadata?.phone_number_id||'')
     if(!phoneId)continue
-    const {data:connection}=await admin.from('whatsapp_connections').select('id,company_id,waba_id').eq('phone_number_id',phoneId).maybeSingle()
+    const {data:connection}=await admin.from('whatsapp_connections').select('id,company_id,waba_id').eq('phone_number_id',phoneId).eq('status','connected').maybeSingle()
     if(!connection||connection.waba_id!==waba)continue
     for(const status of value.statuses||[]){
      await admin.from('whatsapp_messages').update({status:status.status||'updated',provider_timestamp:status.timestamp?new Date(Number(status.timestamp)*1000).toISOString():null,raw_payload:status}).eq('company_id',connection.company_id).eq('provider_message_id',status.id)
@@ -43,7 +43,7 @@ Deno.serve(async req=>{
      const stamp=message.timestamp?new Date(Number(message.timestamp)*1000).toISOString():new Date().toISOString()
      const {data:conversation,error:convError}=await admin.from('whatsapp_conversations').upsert({
       company_id:connection.company_id,connection_id:connection.id,wa_id:from,customer_name:contact?.profile?.name||null,
-      last_message:body||('['+(message.type||'message')+']'),last_message_at:stamp,updated_at:new Date().toISOString()
+      last_message:body||('['+(message.type||'message')+']'),last_message_at:stamp,last_customer_message_at:stamp,updated_at:new Date().toISOString()
      },{onConflict:'company_id,wa_id'}).select('id').single()
      if(convError||!conversation)continue
      await admin.from('whatsapp_messages').upsert({
