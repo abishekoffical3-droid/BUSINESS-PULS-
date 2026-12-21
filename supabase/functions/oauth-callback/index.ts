@@ -3,8 +3,9 @@ import { encryptToken } from '../_shared/crypto.ts'
 const cors={ 'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS' }
 Deno.serve(async req=>{
  if(req.method==='OPTIONS') return new Response('ok',{headers:cors})
+ if(req.method!=='POST'&&req.method!=='GET')return new Response('Method not allowed',{status:405})
  try{
-  const body=await req.json()
+  const body=req.method==='GET'?Object.fromEntries(new URL(req.url).searchParams.entries()):await req.json()
   const {code,state,waba_id,phone_number_id}=body
   if(!code||!state||!waba_id||!phone_number_id) return Response.json({error:'code, state, waba_id and phone_number_id are required'},{status:400,headers:cors})
   const base=Deno.env.get('SUPABASE_URL')!, service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
