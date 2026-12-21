@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { decryptToken } from '../_shared/crypto.ts'
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'}
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:cors})
@@ -11,7 +12,11 @@ Deno.serve(async req=>{
   const {data:member}=await userClient.from('company_members').select('role').eq('company_id',company_id).eq('user_id',user.id).maybeSingle()
   if(!member||!['owner','admin'].includes(member.role))return Response.json({error:'Company admin access required'},{status:403,headers:cors})
   const admin=createClient(url,service)
-  const {error}=await admin.from('whatsapp_connections').delete().eq('company_id',company_id)
+  const {data:connection}=await admin.from('whatsapp_connections').select('id,waba_id,token_ciphertext').eq('company_id',company_id).maybeSingle()
+  if(connection?.token_ciphertext){
+   try{const token=await decryptToken(connection.token_ciphertext);const version=Deno.env.get('META_GRAPH_API_VERSION')||'v23.0';await fetch('https://graph.facebook.com/'+version+'/'+connection.waba_id+'/subscribed_apps',{method:'DELETE',headers:{Authorization:'Bearer '+token}})}catch(error){console.warn('Meta app unsubscribe failed during local disconnect',error)}
+  }
+  const {error}=await admin.from('whatsapp_connections').update({status:'disconnected',token_ciphertext:'',token_expires_at:null,updated_at:new Date().toISOString()}).eq('company_id',company_id)
   if(error)throw error
   return Response.json({success:true},{headers:cors})
  }catch(e){return Response.json({error:e instanceof Error?e.message:'Unexpected error'},{status:400,headers:cors})}
