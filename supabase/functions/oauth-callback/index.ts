@@ -11,7 +11,7 @@ Deno.serve(async req=>{
   const admin=createClient(base,service)
   const {data:oauth,error:stateError}=await admin.from('whatsapp_oauth_states').select('*').eq('state',state).gt('expires_at',new Date().toISOString()).maybeSingle()
   if(stateError||!oauth) return Response.json({error:'Invalid or expired signup state'},{status:400,headers:cors})
-  const appId=Deno.env.get('META_APP_ID')!, appSecret=Deno.env.get('META_APP_SECRET')!, version=Deno.env.get('META_GRAPH_API_VERSION')||'v23.0'
+  const appId=Deno.env.get('META_APP_ID')!, appSecret=Deno.env.get('META_APP_SECRET')!, version=Deno.env.get('META_GRAPH_API_VERSION')||'v27.0'
   const redirectUri=Deno.env.get('WHATSAPP_OAUTH_CALLBACK_URL')||'https://qitebkxdebppvpebkiwj.supabase.co/functions/v1/oauth-callback'
   const tokenUrl=new URL('https://graph.facebook.com/'+version+'/oauth/access_token')
   tokenUrl.searchParams.set('client_id',appId);tokenUrl.searchParams.set('client_secret',appSecret);tokenUrl.searchParams.set('code',code);tokenUrl.searchParams.set('redirect_uri',redirectUri)
