@@ -69,7 +69,8 @@ jobs:
       - name: Verify APK signature
         run: $ANDROID_HOME/build-tools/36.0.0/apksigner verify --verbose --print-certs android/app/build/outputs/apk/debug/app-debug.apk
       - name: Verify APK package and version
-        run: $ANDROID_HOME/build-tools/36.0.0/aapt dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='com.businessplus.app' versionCode='1' versionName='1.0.0'"
+        run: |
+          $ANDROID_HOME/build-tools/36.0.0/aapt dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -F "package: name='com.businessplus.app' versionCode='1' versionName='1.0.0'"
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
