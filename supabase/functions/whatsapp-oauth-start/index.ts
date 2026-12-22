@@ -1,7 +1,16 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-const cors = { 'Access-Control-Allow-Origin':'https://akdev.is-a.dev', 'Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods':'POST, OPTIONS', 'Vary':'Origin' }
+const cors = (origin: string | null) => {
+  const allowed = new Set(['https://akdev.is-a.dev', 'https://localhost', 'http://localhost', 'capacitor://localhost']);
+  return {
+    'Access-Control-Allow-Origin': origin && allowed.has(origin) ? origin : 'https://akdev.is-a.dev',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+};
 Deno.serve(async req => {
-  if (req.method === 'OPTIONS') return new Response('ok',{headers:cors})
+  const headers = cors(req.headers.get('origin'));
+  if (req.method === 'OPTIONS') return new Response('ok',{headers})
   if (req.method !== 'POST') return Response.json({error:'Method not allowed'},{status:405,headers:cors})
   try {
     const url=Deno.env.get('SUPABASE_URL')!, anon=Deno.env.get('SUPABASE_ANON_KEY')!, service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -17,6 +26,6 @@ Deno.serve(async req => {
     const admin=createClient(url,service)
     const {error}=await admin.from('whatsapp_oauth_states').insert({state,company_id,user_id:user.id,expires_at:new Date(Date.now()+10*60*1000).toISOString()})
     if(error) throw error
-    return Response.json({state,redirect_uri:Deno.env.get('WHATSAPP_OAUTH_CALLBACK_URL') ?? 'https://qitebkxdebppvpebkiwj.supabase.co/functions/v1/oauth-callback'},{headers:cors})
+    return Response.json({state,redirect_uri:Deno.env.get('WHATSAPP_OAUTH_CALLBACK_URL') ?? 'https://qitebkxdebppvpebkiwj.supabase.co/functions/v1/oauth-callback'},{headers})
   } catch(e) { return Response.json({error:e instanceof Error?e.message:'Unexpected error'},{status:400,headers:cors}) }
 })
