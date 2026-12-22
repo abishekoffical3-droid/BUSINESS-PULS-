@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { encryptToken } from '../_shared/crypto.ts'
+import { encryptToken } from './_shared/crypto.ts'
 
 const cors = {
   'Access-Control-Allow-Origin': 'https://akdev.is-a.dev',
