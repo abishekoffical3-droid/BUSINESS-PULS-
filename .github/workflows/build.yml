@@ -14,3 +14,10 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
+      - name: Upload production web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: business-plus-web-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
