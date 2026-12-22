@@ -1,8 +1,17 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { decryptToken } from './_shared/crypto.ts'
-const cors={'Access-Control-Allow-Origin':'https://akdev.is-a.dev','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'}
+const cors = (origin: string | null) => {
+  const allowed = new Set(['https://akdev.is-a.dev', 'https://localhost', 'http://localhost', 'capacitor://localhost']);
+  return {
+    'Access-Control-Allow-Origin': origin && allowed.has(origin) ? origin : 'https://akdev.is-a.dev',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+};
 Deno.serve(async req=>{
- if(req.method==='OPTIONS')return new Response('ok',{headers:cors})
+ const headers=cors(req.headers.get('origin'));
+ if(req.method==='OPTIONS')return new Response('ok',{headers})
  if(req.method!=='POST')return Response.json({error:'Method not allowed'},{status:405,headers:cors})
  try{
   const auth=req.headers.get('Authorization');if(!auth)return Response.json({error:'Authentication required'},{status:401,headers:cors})
@@ -19,6 +28,6 @@ Deno.serve(async req=>{
   }
   const {error}=await admin.from('whatsapp_connections').update({status:'disconnected',token_ciphertext:'',token_expires_at:null,updated_at:new Date().toISOString()}).eq('company_id',company_id)
   if(error)throw error
-  return Response.json({success:true},{headers:cors})
+  return Response.json({success:true},{headers})
  }catch(e){return Response.json({error:e instanceof Error?e.message:'Unexpected error'},{status:400,headers:cors})}
 })
