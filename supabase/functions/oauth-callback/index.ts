@@ -14,12 +14,12 @@ const cors = (origin: string | null) => {
 Deno.serve(async (req) => {
   const headers = cors(req.headers.get('origin'));
   if (req.method === 'OPTIONS') return new Response('ok', { headers })
-  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: cors })
+  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405, headers })
 
   try {
     const { code, state, waba_id, phone_number_id } = await req.json()
     if (![code, state, waba_id, phone_number_id].every((value) => typeof value === 'string' && value.trim())) {
-      return Response.json({ error: 'code, state, waba_id and phone_number_id are required' }, { status: 400, headers: cors })
+      return Response.json({ error: 'code, state, waba_id and phone_number_id are required' }, { status: 400, headers })
     }
 
     const base = Deno.env.get('SUPABASE_URL')!
@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
       .maybeSingle()
 
     if (stateError || !oauth) {
-      return Response.json({ error: 'Invalid, expired or already-used signup state' }, { status: 400, headers: cors })
+      return Response.json({ error: 'Invalid, expired or already-used signup state' }, { status: 400, headers })
     }
 
     const appId = Deno.env.get('META_APP_ID')!
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     }
     const phone = (phoneList.data || []).find((item: { id?: string }) => String(item.id) === phone_number_id)
     if (!phone) {
-      return Response.json({ error: 'The selected phone number does not belong to the returned WhatsApp Business Account' }, { status: 403, headers: cors })
+      return Response.json({ error: 'The selected phone number does not belong to the returned WhatsApp Business Account' }, { status: 403, headers })
     }
 
     const subscribe = await fetch('https://graph.facebook.com/' + version + '/' + waba_id + '/subscribed_apps', {
@@ -103,9 +103,9 @@ Deno.serve(async (req) => {
       display_phone_number: phone.display_phone_number || null,
       verified_name: phone.verified_name || null,
       status: 'connected',
-    }, { headers: cors })
+    }, { headers })
   } catch (error) {
     console.error('WhatsApp OAuth callback failed', error)
-    return Response.json({ error: error instanceof Error ? error.message : 'Unexpected error' }, { status: 400, headers: cors })
+    return Response.json({ error: error instanceof Error ? error.message : 'Unexpected error' }, { status: 400, headers })
   }
 })
