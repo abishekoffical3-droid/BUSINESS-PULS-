@@ -102,7 +102,7 @@ Set secrets using Supabase Dashboard → Project Settings → Edge Functions →
 
 ## 9. Deploy and configure Supabase
 
-1. Apply `supabase/migrations/202612220001_business_plus_whatsapp.sql` to the intended Supabase project.
+1. Apply every SQL file in `supabase/migrations/` in filename order. The four migration filenames are aligned with the deployed migration history for Supabase project `idkshrqyrxgtyysivnxl`.
 2. Deploy `meta-webhook-receiver`, `oauth-callback`, `whatsapp-oauth-start`, `send-whatsapp-message` and `whatsapp-disconnect`.
 3. Preserve the webhook and callback URLs above. The provided `supabase/config.toml` disables JWT verification only for Meta's public webhook and the state-protected OAuth callback. The other functions require a Supabase user JWT.
 4. Set all required Edge Function secrets.
