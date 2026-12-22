@@ -1,8 +1,17 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { decryptToken } from './_shared/crypto.ts'
-const cors={'Access-Control-Allow-Origin':'https://akdev.is-a.dev','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'}
+const cors = (origin: string | null) => {
+  const allowed = new Set(['https://akdev.is-a.dev', 'https://localhost', 'http://localhost', 'capacitor://localhost']);
+  return {
+    'Access-Control-Allow-Origin': origin && allowed.has(origin) ? origin : 'https://akdev.is-a.dev',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+};
 Deno.serve(async req=>{
- if(req.method==='OPTIONS')return new Response('ok',{headers:cors})
+ const headers=cors(req.headers.get('origin'));
+ if(req.method==='OPTIONS')return new Response('ok',{headers})
  if(req.method!=='POST')return Response.json({error:'Method not allowed'},{status:405,headers:cors})
  try{
   const auth=req.headers.get('Authorization');if(!auth)return Response.json({error:'Authentication required'},{status:401,headers:cors})
@@ -38,6 +47,6 @@ Deno.serve(async req=>{
   const providerId=result.messages?.[0]?.id
   await admin.from('whatsapp_messages').insert({company_id,conversation_id:conversation.id,provider_message_id:providerId,direction:'outbound',from_number:connection.phone_number_id,to_number:String(to),message_type:'text',body:String(body).trim(),status:'sent',provider_timestamp:new Date().toISOString()})
   await admin.from('whatsapp_conversations').update({last_message:String(body).trim(),last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',conversation.id)
-  return Response.json({success:true,message_id:providerId},{headers:cors})
+  return Response.json({success:true,message_id:providerId},{headers})
  }catch(e){return Response.json({error:e instanceof Error?e.message:'Unexpected error'},{status:400,headers:cors})}
 })
