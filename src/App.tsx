@@ -42,11 +42,10 @@ export default function App(){
  async function createCompany(e:FormEvent){
   e.preventDefault();if(!supabase||!session?.user)return
   setBusy(true);setError('')
-  const {data,error}=await supabase.from('companies').insert({name:companyName.trim(),created_by:session.user.id}).select('id,name').single()
-  if(error){setError(error.message);setBusy(false);return}
-  const {error:memberError}=await supabase.from('company_members').insert({company_id:data.id,user_id:session.user.id,role:'owner'})
-  if(memberError){setError(memberError.message);setBusy(false);return}
-  setCompanies(old=>[...old,data]);setCompanyId(data.id);setCompanyName('');setBusy(false)
+  const {data,error}=await supabase.rpc('create_company',{company_name:companyName.trim()})
+  if(error||!data?.[0]){setError(error?.message||'Company creation did not return a workspace.');setBusy(false);return}
+  const created=data[0] as Company
+  setCompanies(old=>[...old,created]);setCompanyId(created.id);setCompanyName('');setBusy(false)
  }
  async function loadConnection(){
   if(!supabase)return
