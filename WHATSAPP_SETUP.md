@@ -102,6 +102,8 @@ Set secrets using Supabase Dashboard → Project Settings → Edge Functions →
 
 ## 9. Deploy and configure Supabase
 
+**Important project URL status:** the currently accessible Supabase project is `idkshrqyrxgtyysivnxl`. Its five Edge Functions are deployed there. The fixed Meta webhook and OAuth URLs in section 1 still point to the older project reference `qitebkxdebppvpebkiwj`. The older project is not visible to the connected Supabase account. Therefore, Meta callbacks will not reach this new project until access to the old project is restored or both Meta callback URLs and the relevant allowlists are deliberately updated to the new project endpoints. Do not assume the old URLs now point to this project.
+
 1. Apply every SQL file in `supabase/migrations/` in filename order. The four migration filenames are aligned with the deployed migration history for Supabase project `idkshrqyrxgtyysivnxl`.
 2. Deploy `meta-webhook-receiver`, `oauth-callback`, `whatsapp-oauth-start`, `send-whatsapp-message` and `whatsapp-disconnect`.
 3. Preserve the webhook and callback URLs above. The provided `supabase/config.toml` disables JWT verification only for Meta's public webhook and the state-protected OAuth callback. The other functions require a Supabase user JWT.
