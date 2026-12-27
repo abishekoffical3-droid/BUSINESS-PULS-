@@ -47,7 +47,7 @@ export default function ErpWorkspace({ companyId, module }: { companyId: string;
  const filtered = useMemo(()=>rows.filter(row=>config.columns.some(key=>String(row[key] ?? '').toLowerCase().includes(query.toLowerCase()))),[rows,query,config.columns])
 
  function startNew(){setEditing(null);setValues(Object.fromEntries(config.fields.map(field=>[field.key,emptyValue(field)])));setNotice('');setError('')}
- function startEdit(row:Record<string,any>){setEditing(String(row.id));setValues(Object.fromEntries(config.fields.map(field=>[field.key,String(row[field.key] ?? ''))]));setNotice('');setError('')}
+ function startEdit(row:Record<string,any>){setEditing(String(row.id));setValues(Object.fromEntries(config.fields.map(field=>[field.key,String(row[field.key] ?? '')])));setNotice('');setError('')}
  function closeForm(){setEditing(null);setValues({})}
 
  async function submit(event:FormEvent){
