@@ -31,3 +31,26 @@
 .erp-empty strong{color:#475569;font-size:14px}
 @media(max-width:900px){.main{padding:0 20px}.sidebar{width:215px}.main{width:calc(100% - 215px)}.stats-grid{grid-template-columns:1fr}.erp-heading{flex-direction:column}}
 @media(max-width:650px){.app-shell{display:block}.sidebar{width:100%;padding:15px}.brand{margin:0 5px 14px}.company-picker{padding:0 5px 12px}.sidebar nav{display:flex;overflow:auto;max-height:none}.sidebar nav button{white-space:nowrap;width:auto;padding:10px}.sidebar-bottom{display:none}.main{width:100%;padding:0 12px}.topbar{height:82px}.welcome{padding:25px}.welcome-art{display:none}.inbox{grid-template-columns:1fr;height:auto;min-height:430px}.conversation-list{max-height:180px;border-right:0;border-bottom:1px solid #e8edf2}.chat-area{min-height:320px}.erp-fields{grid-template-columns:1fr}.erp-heading .primary{width:100%}.panel{padding:18px}}
+
+.pos-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(230px,.8fr);gap:17px;margin:18px 0 28px}
+.pos-builder,.pos-summary{border:1px solid #e7edf1;border-radius:12px;padding:18px}
+.pos-title{display:flex;align-items:center;gap:9px;margin-bottom:17px;color:#1b765b}
+.pos-builder label,.pos-summary label{display:grid;gap:6px;color:#5d6a7c;font-size:12px;font-weight:600}
+.pos-builder select,.pos-builder input{width:100%;border:1px solid #dfe5ec;border-radius:8px;padding:10px;background:white;min-width:0}
+.pos-add-line{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:end;margin-top:13px}
+.pos-add-line .primary{height:38px}
+.pos-cart{margin-top:16px;border-top:1px solid #edf0f4}
+.pos-cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #edf0f4}
+.pos-cart-row div{display:grid;gap:5px;min-width:0}
+.pos-cart-row strong{font-size:12px}
+.pos-cart-row small{font-size:10px;color:#8290a3}
+.pos-summary{align-self:start;background:#fbfdfc;display:grid;gap:14px}
+.pos-summary>strong{font:700 16px Manrope}
+.pos-summary>div{display:flex;justify-content:space-between;color:#758194;font-size:12px}
+.pos-summary .pos-total{border-top:1px solid #e5ebe8;padding-top:14px;color:#263449;font-weight:700}
+.pos-summary .pos-total strong{font:800 20px Manrope}
+.pos-summary p{font-size:10px;color:#8994a3;line-height:1.5;margin:0}
+.recent-sales{margin-top:22px}
+.sale-status{display:inline-block;background:#fff5df;color:#8b6417;border-radius:20px;padding:4px 8px;font-size:10px;text-transform:capitalize}
+@media(max-width:800px){.pos-layout{grid-template-columns:1fr}}
+@media(max-width:500px){.pos-add-line{grid-template-columns:minmax(0,1fr) 75px}.pos-add-line .primary{grid-column:1/-1;width:100%}}
